@@ -39,6 +39,7 @@
   var CELL = canvas.width / GRID;
 
   function show(name) {
+    if (name !== "game") Audio_.stopMusic();   // saiu da tela do jogo: a música para
     Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("active", k === name); });
     window.scrollTo(0, 0);
     if (name === "home") renderHome();
@@ -239,6 +240,7 @@
     game.apple = freeCell();
     hideOverlay();
     show("game");
+    if (progress.sound) { Audio_.unlock(); Audio_.startMusic(); }
     updateHud(); draw();
     countdown(function () {
       if (!game || game.over) return;
@@ -351,7 +353,7 @@
   }
 
   function finishRunCommon() {
-    game.over = true; game.running = false; stopTick();
+    game.over = true; game.running = false; stopTick(); Audio_.stopMusic();
     if (game.score > progress.record) progress.record = game.score;
     if (game.score > (progress.best[game.level.id] || 0)) progress.best[game.level.id] = game.score;
     save(); updateHud();
@@ -432,7 +434,7 @@
 
   function pauseGame() {
     if (!game || game.over || !game.running || game.paused) return;
-    game.paused = true; stopTick();
+    game.paused = true; stopTick(); Audio_.stopMusic();
     showOverlay('<span class="big-emoji">⏸️</span><h2>PAUSADO</h2>' +
       "<p>" + game.level.emoji + " " + game.level.name + " · ⭐ " + game.score + " pontos</p>" +
       '<div class="overlay-actions">' +
@@ -454,6 +456,7 @@
   function resumeGame() {
     if (!game) return;
     hideOverlay(); game.paused = false; scheduleTick();
+    if (progress.sound) { Audio_.unlock(); Audio_.startMusic(); }
   }
 
   function updateHud() {
@@ -637,12 +640,16 @@
   function toggleSound() {
     progress.sound = !progress.sound; save();
     Audio_.setEnabled(progress.sound);
-    if (progress.sound) { Audio_.unlock(); Audio_.startMusic(); }
+    if (progress.sound && screens.game.classList.contains("active") && game && !game.paused && !game.over) {
+      Audio_.unlock(); Audio_.startMusic();
+    }
     updateSoundButtons();
   }
   document.addEventListener("pointerdown", function () {
     Audio_.unlock();
-    if (progress.sound) Audio_.startMusic();
+    if (progress.sound && screens.game.classList.contains("active") && game && !game.paused && !game.over) {
+      Audio_.startMusic();
+    }
   }, { once: false });
 
   $("btn-play").addEventListener("click", function () {
@@ -716,9 +723,15 @@
   }, { passive: false });
   canvas.addEventListener("touchend", function () { touchStart = null; });
 
+  function leaveGame() {
+    Audio_.stopAll();   // saiu do jogo/app: nenhum som continua tocando
+    if (game && game.running && !game.paused && !game.over) pauseGame();
+  }
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden && game && game.running && !game.paused && !game.over) pauseGame();
+    if (document.hidden) leaveGame();
   });
+  window.addEventListener("pagehide", leaveGame);
+  window.addEventListener("blur", leaveGame);
 
   /* ---------------- início ---------------- */
   Audio_.setEnabled(progress.sound);

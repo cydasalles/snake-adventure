@@ -51,6 +51,11 @@
   function stopMusic() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
   }
+  // Para TUDO: música e qualquer som em andamento (sair da tela/minimizar).
+  function stopAll() {
+    stopMusic();
+    if (ctx && ctx.state === "running") ctx.suspend();
+  }
 
   root.SnakeAudio = {
     setEnabled: function (on) {
@@ -61,6 +66,7 @@
     unlock: function () { ensure(); },           // chamar no primeiro toque/clique
     startMusic: startMusic,
     stopMusic: stopMusic,
+    stopAll: stopAll,
     click:   function () { tone(700, 0.08, "square", 0.06); },
     eat:     function () { tone(600, 0.12, "square", 0.12, 0, 1100); tone(1200, 0.1, "square", 0.08, 0.07); },
     coin:    function () { tone(988, 0.09, "square", 0.1); tone(1319, 0.18, "square", 0.1, 0.08); },
