@@ -58,7 +58,7 @@
   ];
 
   var SKINS = [
-    { id:"verde",    name:"Verde Clássica", price:0,   colors:["#8be15d","#5fbf3f"], dark:"#2e7d32" },
+    { id:"verde",    name:"Verde Clássica", price:0,   colors:["#57cc4a","#4cbf42"], dark:"#128a43" },
     { id:"azul",     name:"Azul",           price:30,  colors:["#5cc8ff","#2f9be8"], dark:"#1565c0" },
     { id:"rosa",     name:"Rosa",           price:50,  colors:["#ff9ecb","#ff6fae"], dark:"#c2185b" },
     { id:"amarela",  name:"Amarela",        price:70,  colors:["#ffe45c","#ffc93d"], dark:"#e08a00" },

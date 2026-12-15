@@ -1,6 +1,6 @@
 {
   "name": "snake-adventure-android",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Snake Adventure — a grande aventura da cobrinha (Capacitor/Android)",
   "scripts": {

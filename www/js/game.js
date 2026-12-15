@@ -555,79 +555,104 @@
     ctx.beginPath(); ctx.arc(cx - r * 0.45, cy - r * 0.35, r * 0.2, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Cobrinha em pixel art retrô, inspirada no ícone do app:
-  // blocos quadrados segmentados, contorno preto grosso, faixa de luz
-  // em cima e sombra embaixo, olhos enormes com brilho em cruz.
+  // Cobrinha idêntica à do ícone pixel do app: cabeça grande DE FRENTE,
+  // olhos enormes pretos com brilho em cruz, bochechinhas rosadas,
+  // boquinha minúscula e corpo grosso de blocos segmentados com
+  // contorno preto, luz em cima e sombra embaixo.
   function drawSnake(now) {
-    var colors = skin().colors;
+    var colors = skin().colors, shadow = skin().dark;
     var celebrating = now < game.celebrateUntil;
-    var k = CELL / 32;                       // escala (célula de referência: 32px)
-    var OUTLINE = "#10231a";
+    var k = CELL / 32;
+    var OUTLINE = "#0d1f14";
     function rect(x, y, w, h, c) {
       ctx.fillStyle = c;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
-    function block(cx, cy, s, color) {
-      rect(cx - s / 2, cy - s / 2, s, s, OUTLINE);
-      var i = 3 * k;
-      rect(cx - s / 2 + i, cy - s / 2 + i, s - 2 * i, s - 2 * i, color);
-      rect(cx - s / 2 + i, cy - s / 2 + i, s - 2 * i, (s - 2 * i) * 0.3, "rgba(255,255,255,.22)");
-      rect(cx - s / 2 + i, cy + s / 2 - i - (s - 2 * i) * 0.26, s - 2 * i, (s - 2 * i) * 0.26, "rgba(0,0,0,.22)");
+    // bloco segmentado do corpo, com cantos em degrau de pixel
+    function segment(cx, cy, s, color) {
+      var u = 3 * k;
+      rect(cx - s / 2 + u, cy - s / 2, s - 2 * u, s, OUTLINE);
+      rect(cx - s / 2, cy - s / 2 + u, s, s - 2 * u, OUTLINE);
+      var i = 3 * k, w = s - 2 * i;
+      rect(cx - w / 2 + u, cy - w / 2, w - 2 * u, w, color);
+      rect(cx - w / 2, cy - w / 2 + u, w, w - 2 * u, color);
+      rect(cx - w / 2 + u, cy - w / 2, w - 2 * u, w * 0.3, "rgba(255,255,255,.28)");
+      rect(cx - w / 2 + u, cy + w / 2 - w * 0.3, w - 2 * u, w * 0.3, shadow);
+      rect(cx - w / 2 + u, cy + w / 2 - w * 0.3, w - 2 * u, w * 0.3, "rgba(0,0,0,.12)");
     }
-    // corpo (da cauda para a cabeça), afinando até a pontinha
+    // corpo contínuo e grosso, como no ícone: liga os segmentos antes dos blocos
+    for (var j = game.snake.length - 1; j >= 1; j--) {
+      var a = game.snake[j], b = game.snake[j - 1];
+      var ax = a.x * CELL + CELL / 2, ay = a.y * CELL + CELL / 2;
+      var bx = b.x * CELL + CELL / 2, by = b.y * CELL + CELL / 2;
+      var wdt = 30 * k;
+      rect(Math.min(ax, bx) - (ax === bx ? wdt / 2 : 0), Math.min(ay, by) - (ay === by ? wdt / 2 : 0),
+           Math.abs(bx - ax) + (ax === bx ? wdt : 0), Math.abs(by - ay) + (ay === by ? wdt : 0), OUTLINE);
+      var w2 = wdt - 6 * k;
+      rect(Math.min(ax, bx) - (ax === bx ? w2 / 2 : 0), Math.min(ay, by) - (ay === by ? w2 / 2 : 0),
+           Math.abs(bx - ax) + (ax === bx ? w2 : 0), Math.abs(by - ay) + (ay === by ? w2 : 0), colors[j % colors.length]);
+    }
     for (var i = game.snake.length - 1; i >= 1; i--) {
       var seg = game.snake[i];
       var t = i / Math.max(1, game.snake.length - 1);
-      var s = (32 - t * 7) * k;
-      block(seg.x * CELL + CELL / 2, seg.y * CELL + CELL / 2, s, colors[i % colors.length]);
+      segment(seg.x * CELL + CELL / 2, seg.y * CELL + CELL / 2,
+              (36 - t * 7) * k, colors[i % colors.length]);
     }
-    // cabeça grande e quadrada, como no ícone
+    // cabeça grande de frente, como no ícone
     var head = game.snake[0];
-    var cx = head.x * CELL + CELL / 2, cy = head.y * CELL + CELL / 2;
+    var cx = head.x * CELL + CELL / 2, cy = head.y * CELL + CELL / 2 - 2 * k;
     var dx = game.dir.x, dy = game.dir.y;
-    var hs = 40 * k * (celebrating ? 1.08 : 1);
-    // linguinha pixel, saindo da frente da boca
-    if (now % 2400 < 450 && !game.over) {
-      var tx = cx + dx * hs / 2, ty = cy + dy * hs / 2;
-      rect(tx - 2 * k + dx * 4 * k, ty - 2 * k + dy * 4 * k, 4 * k, 4 * k, "#ff5964");
-      rect(tx - 2 * k + dx * 8 * k - dy * 4 * k, ty - 2 * k + dy * 8 * k - dx * 4 * k, 4 * k, 4 * k, "#ff5964");
-      rect(tx - 2 * k + dx * 8 * k + dy * 4 * k, ty - 2 * k + dy * 8 * k + dx * 4 * k, 4 * k, 4 * k, "#ff5964");
-    }
-    block(cx, cy, hs, colors[0]);
-    // coordenadas locais: u = frente da cabeça, v = lado
-    function local(u, v, w, h, c) {
-      var px = cx + dx * u * k - dy * v * k;
-      var py = cy + dy * u * k + dx * v * k;
-      if (dy !== 0) { var tmp = w; w = h; h = tmp; }   // gira o retângulo com a cabeça
-      rect(px - w * k / 2, py - h * k / 2, w * k, h * k, c);
-    }
-    // bochechinhas rosadas
-    local(11, -14, 7, 5, "#ff9ecb");
-    local(11, 14, 7, 5, "#ff9ecb");
-    // olhos enormes pretos com brilho em cruz (piscam; felizes ao comer)
+    var hw = 54 * k * (celebrating ? 1.07 : 1);   // largura da cabeça
+    var hh = 42 * k * (celebrating ? 1.07 : 1);   // altura da cabeça
+    var u = 4 * k;
+    // contorno preto em degraus
+    rect(cx - hw / 2 + 2 * u, cy - hh / 2, hw - 4 * u, hh, OUTLINE);
+    rect(cx - hw / 2 + u, cy - hh / 2 + u, hw - 2 * u, hh - 2 * u, OUTLINE);
+    rect(cx - hw / 2, cy - hh / 2 + 2 * u, hw, hh - 4 * u, OUTLINE);
+    // verde da cabeça
+    var iw = hw - 6 * k, ih = hh - 6 * k;
+    rect(cx - iw / 2 + 2 * u, cy - ih / 2, iw - 4 * u, ih, colors[0]);
+    rect(cx - iw / 2 + u, cy - ih / 2 + u, iw - 2 * u, ih - 2 * u, colors[0]);
+    rect(cx - iw / 2, cy - ih / 2 + 2 * u, iw, ih - 4 * u, colors[0]);
+    // luz em cima, sombra embaixo
+    rect(cx - iw / 2 + 2 * u, cy - ih / 2, iw - 4 * u, ih * 0.24, "rgba(255,255,255,.25)");
+    rect(cx - iw / 2 + 2 * u, cy + ih / 2 - ih * 0.2, iw - 4 * u, ih * 0.2, shadow);
+    rect(cx - iw / 2 + 2 * u, cy + ih / 2 - ih * 0.2, iw - 4 * u, ih * 0.2, "rgba(0,0,0,.1)");
+    // olhos enormes (pupilas olham para onde ela vai)
     var blinking = now % 3200 < 160;
-    [-9, 9].forEach(function (v) {
+    [-1, 1].forEach(function (side) {
+      var ex = cx + side * 13 * k, ey = cy - 4 * k;
       if (celebrating) {
-        local(3, v - 4, 4, 4, OUTLINE);
-        local(6, v, 4, 4, OUTLINE);
-        local(3, v + 4, 4, 4, OUTLINE);
+        rect(ex - 7 * k, ey - 1 * k, 4 * k, 4 * k, OUTLINE);
+        rect(ex - 3 * k, ey - 5 * k, 6 * k, 4 * k, OUTLINE);
+        rect(ex + 3 * k, ey - 1 * k, 4 * k, 4 * k, OUTLINE);
       } else if (blinking || game.over) {
-        local(4, v, 5, 11, OUTLINE);
+        rect(ex - 7 * k, ey + 2 * k, 14 * k, 4 * k, OUTLINE);
       } else {
-        local(1, v, 14, 13, "#ffffff");
-        local(2, v, 12, 11, "#101820");
-        local(-1, v - 3, 5, 5, "#ffffff");
-        local(5, v + 3, 3, 3, "#ffffff");
+        rect(ex - 7 * k, ey - 9 * k, 14 * k, 17 * k, "#ffffff");
+        rect(ex - 6 * k + dx * 2 * k, ey - 6 * k + dy * 2 * k, 12 * k, 14 * k, "#0a1420");
+        rect(ex - 5 * k + dx * 2 * k, ey - 8 * k + dy * 2 * k, 6 * k, 6 * k, "#ffffff");
+        // brilho em cruz, igual ao ícone
+        rect(ex + 1 * k + dx * 2 * k, ey + 1 * k + dy * 2 * k, 2.5 * k, 7 * k, "#ffffff");
+        rect(ex - 1.5 * k + dx * 2 * k, ey + 3.5 * k + dy * 2 * k, 7 * k, 2.5 * k, "#ffffff");
       }
+      // bochechinha rosada logo abaixo do olho
+      rect(ex + side * 3 * k - 4 * k, ey + 10 * k, 8 * k, 4 * k, "#ff9ecb");
     });
-    // boquinha
+    // boquinha minúscula no centro
     if (celebrating) {
-      local(13, 0, 7, 9, "#7a1f2b");
-      local(12, 0, 3, 6, "#ff8fab");
+      rect(cx - 5 * k, cy + 9 * k, 10 * k, 8 * k, "#7a1f2b");
+      rect(cx - 3 * k, cy + 13 * k, 6 * k, 4 * k, "#ff8fab");
     } else {
-      local(12, -5, 4, 3, OUTLINE);
-      local(14, 0, 4, 5, OUTLINE);
-      local(12, 5, 4, 3, OUTLINE);
+      rect(cx - 6 * k, cy + 10 * k, 3 * k, 4 * k, OUTLINE);
+      rect(cx - 3 * k, cy + 13 * k, 6 * k, 3 * k, OUTLINE);
+      rect(cx + 3 * k, cy + 10 * k, 3 * k, 4 * k, OUTLINE);
+    }
+    // linguinha bifurcada saindo da boquinha de vez em quando
+    if (now % 2400 < 450 && !game.over && !celebrating) {
+      rect(cx - 1.5 * k, cy + 16 * k, 3 * k, 7 * k, "#ff5964");
+      rect(cx - 6 * k, cy + 21 * k, 5 * k, 3 * k, "#ff5964");
+      rect(cx + 1 * k, cy + 21 * k, 5 * k, 3 * k, "#ff5964");
     }
   }
 
