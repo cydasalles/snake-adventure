@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d32">
+<title>Snake Adventure — A Grande Aventura da Cobrinha</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TELA INICIAL ============ -->
+  <section id="screen-home" class="screen active">
+    <div class="sky-decor" aria-hidden="true">☁️ ⭐ ☁️ 🌈 ☁️</div>
+    <h1 class="logo"><span class="logo-snake">SNAKE</span><span class="logo-adv">ADVENTURE</span></h1>
+    <p class="subtitle">A Grande Aventura da Cobrinha 🍎</p>
+    <div class="hero-snake" aria-hidden="true">
+      <svg viewBox="0 0 320 120" role="img" aria-label="Cobrinha simpática">
+        <path d="M20 95 Q70 40 120 85 T220 70" fill="none" stroke="#5fbf3f" stroke-width="34" stroke-linecap="round"/>
+        <path d="M20 95 Q70 40 120 85 T220 70" fill="none" stroke="#8be15d" stroke-width="34" stroke-linecap="round" stroke-dasharray="4 30"/>
+        <circle cx="248" cy="62" r="34" fill="#8be15d" stroke="#2e7d32" stroke-width="4"/>
+        <circle cx="236" cy="54" r="10" fill="#fff"/><circle cx="262" cy="54" r="10" fill="#fff"/>
+        <circle cx="238" cy="56" r="5" fill="#263238"/><circle cx="264" cy="56" r="5" fill="#263238"/>
+        <circle cx="240" cy="53" r="2" fill="#fff"/><circle cx="266" cy="53" r="2" fill="#fff"/>
+        <path d="M236 76 Q249 86 262 76" fill="none" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="224" cy="70" r="6" fill="#ffb3d9" opacity=".85"/><circle cx="274" cy="70" r="6" fill="#ffb3d9" opacity=".85"/>
+        <path d="M282 68 h18 M300 68 l8-6 M300 68 l8 6" stroke="#ff5964" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <text x="292" y="30" font-size="30">🍎</text>
+      </svg>
+    </div>
+    <div class="home-stats">
+      <span class="chip">⭐ <b id="home-stars">0</b>/30</span>
+      <span class="chip">🪙 <b id="home-coins">0</b></span>
+      <span class="chip">🏆 <b id="home-record">0</b></span>
+    </div>
+    <nav class="menu">
+      <button class="btn btn-big btn-play" id="btn-play">▶️ JOGAR</button>
+      <button class="btn btn-map" id="btn-map">🗺️ MAPA DE MUNDOS</button>
+      <button class="btn btn-how" id="btn-how">❓ COMO JOGAR</button>
+      <button class="btn btn-records" id="btn-records">🏆 RECORDES</button>
+      <button class="btn btn-shop" id="btn-shop">🎨 PERSONALIZAR</button>
+      <button class="btn btn-sound" id="btn-sound-home">🔊 SOM: LIGADO</button>
+    </nav>
+  </section>
+
+  <!-- ============ MAPA DE MUNDOS ============ -->
+  <section id="screen-map" class="screen">
+    <header class="topbar">
+      <button class="btn btn-small" data-go="home">⬅️ Voltar</button>
+      <h2>🗺️ Mapa de Mundos</h2>
+      <span class="chip">🪙 <b class="coins-now">0</b></span>
+    </header>
+    <div class="map-progress">
+      <div class="progress-track"><div class="progress-fill" id="map-progress-fill"></div></div>
+      <p id="map-progress-text">0 de 10 mundos concluídos · ⭐ 0/30</p>
+    </div>
+    <div id="map-trail"></div>
+  </section>
+
+  <!-- ============ COMO JOGAR ============ -->
+  <section id="screen-how" class="screen">
+    <header class="topbar">
+      <button class="btn btn-small" data-go="home">⬅️ Voltar</button>
+      <h2>❓ Como Jogar</h2><span></span>
+    </header>
+    <div class="card how-card">
+      <p>🐍 Guie a cobrinha e coma as <b>maçãs 🍎</b> para crescer. Cada maçã vale <b>10 pontos</b> e <b>1 moeda 🪙</b>.</p>
+      <p>🎯 Cada mundo tem uma meta de maçãs. Complete a meta para concluir a fase e desbloquear o próximo mundo!</p>
+      <p>🧱 Não bata nas <b>paredes</b>, nos <b>obstáculos</b> nem no <b>próprio corpo</b>.</p>
+      <p>⌨️ No computador: <b>setas</b> ou <b>W A S D</b> para mover, <b>espaço</b> para pausar.</p>
+      <p>📱 No celular: use os <b>botões grandes</b> ou <b>deslize o dedo</b> na tela.</p>
+      <h3>✨ Itens especiais</h3>
+      <ul class="how-items">
+        <li>🍏 <b>Maçã dourada</b> — 30 pontos</li>
+        <li>⭐ <b>Estrela</b> — 20 pontos e 5 moedas</li>
+        <li>🌈 <b>Maçã arco-íris</b> — 50 pontos</li>
+        <li>🛡️ <b>Escudo</b> — protege de 1 batida</li>
+        <li>⏰ <b>Relógio</b> — deixa a cobrinha mais lenta por um tempinho</li>
+      </ul>
+      <p>⭐⭐⭐ Conclua a fase sem bater nenhuma vez para ganhar <b>3 estrelas</b>! Use as moedas na loja para trocar a cor da cobrinha. 🎨</p>
+    </div>
+  </section>
+
+  <!-- ============ RECORDES ============ -->
+  <section id="screen-records" class="screen">
+    <header class="topbar">
+      <button class="btn btn-small" data-go="home">⬅️ Voltar</button>
+      <h2>🏆 Recordes</h2><span></span>
+    </header>
+    <div class="card">
+      <div class="records-summary">
+        <div><span class="big-num" id="rec-record">0</span><small>recorde de pontos</small></div>
+        <div><span class="big-num" id="rec-stars">0/30</span><small>estrelas</small></div>
+        <div><span class="big-num" id="rec-worlds">0/10</span><small>mundos</small></div>
+        <div><span class="big-num" id="rec-coins">0</span><small>moedas</small></div>
+      </div>
+      <div id="records-list"></div>
+      <button class="btn btn-danger" id="btn-reset">🗑️ Apagar progresso e recomeçar</button>
+    </div>
+  </section>
+
+  <!-- ============ LOJA / PERSONALIZAR ============ -->
+  <section id="screen-shop" class="screen">
+    <header class="topbar">
+      <button class="btn btn-small" data-go="home">⬅️ Voltar</button>
+      <h2>🎨 Personalizar</h2>
+      <span class="chip">🪙 <b class="coins-now">0</b></span>
+    </header>
+    <p class="shop-note">Troque a cor da cobrinha com as moedas que você ganha jogando. É só enfeite — nenhuma cor deixa o jogo mais fácil! 😊</p>
+    <div id="shop-grid"></div>
+  </section>
+
+  <!-- ============ JOGO ============ -->
+  <section id="screen-game" class="screen">
+    <header class="game-hud">
+      <div class="hud-title">
+        <b id="hud-world">Fase 1</b>
+        <small id="hud-world-name">Jardim das Maçãs</small>
+      </div>
+      <div class="hud-stats">
+        <span class="chip">⭐ <b id="hud-score">0</b></span>
+        <span class="chip">🍎 <b id="hud-apples">0/5</b></span>
+        <span class="chip">🏆 <b id="hud-record">0</b></span>
+        <span class="chip" id="hud-shield" hidden>🛡️</span>
+        <span class="chip" id="hud-clock" hidden>⏰</span>
+      </div>
+      <button class="btn btn-small btn-pause" id="btn-pause" aria-label="Pausar">⏸️</button>
+    </header>
+    <div class="progress-track game-progress"><div class="progress-fill" id="game-progress-fill"></div></div>
+    <div id="board-wrap">
+      <canvas id="board" width="512" height="512"></canvas>
+      <div id="toast" hidden></div>
+      <div id="countdown" hidden>3</div>
+    </div>
+    <div id="dpad" aria-label="Controles direcionais">
+      <span></span>
+      <button class="dpad-btn" data-dir="up" aria-label="Para cima">⬆️</button>
+      <span></span>
+      <button class="dpad-btn" data-dir="left" aria-label="Para a esquerda">⬅️</button>
+      <button class="dpad-btn" data-dir="down" aria-label="Para baixo">⬇️</button>
+      <button class="dpad-btn" data-dir="right" aria-label="Para a direita">➡️</button>
+    </div>
+  </section>
+
+  <!-- ============ SOBREPOSIÇÕES ============ -->
+  <div id="overlay" hidden>
+    <div class="overlay-card" id="overlay-card"></div>
+  </div>
+  <canvas id="confetti" hidden></canvas>
+</div>
+
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
