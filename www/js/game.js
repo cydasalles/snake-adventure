@@ -555,79 +555,79 @@
     ctx.beginPath(); ctx.arc(cx - r * 0.45, cy - r * 0.35, r * 0.2, 0, Math.PI * 2); ctx.fill();
   }
 
+  // Cobrinha em pixel art retrô, inspirada no ícone do app:
+  // blocos quadrados segmentados, contorno preto grosso, faixa de luz
+  // em cima e sombra embaixo, olhos enormes com brilho em cruz.
   function drawSnake(now) {
-    var colors = skin().colors, dark = skin().dark;
+    var colors = skin().colors;
     var celebrating = now < game.celebrateUntil;
+    var k = CELL / 32;                       // escala (célula de referência: 32px)
+    var OUTLINE = "#10231a";
+    function rect(x, y, w, h, c) {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+    function block(cx, cy, s, color) {
+      rect(cx - s / 2, cy - s / 2, s, s, OUTLINE);
+      var i = 3 * k;
+      rect(cx - s / 2 + i, cy - s / 2 + i, s - 2 * i, s - 2 * i, color);
+      rect(cx - s / 2 + i, cy - s / 2 + i, s - 2 * i, (s - 2 * i) * 0.3, "rgba(255,255,255,.22)");
+      rect(cx - s / 2 + i, cy + s / 2 - i - (s - 2 * i) * 0.26, s - 2 * i, (s - 2 * i) * 0.26, "rgba(0,0,0,.22)");
+    }
+    // corpo (da cauda para a cabeça), afinando até a pontinha
     for (var i = game.snake.length - 1; i >= 1; i--) {
       var seg = game.snake[i];
       var t = i / Math.max(1, game.snake.length - 1);
-      var r = CELL * (0.44 - t * 0.16);
-      ctx.fillStyle = colors[i % colors.length];
-      ctx.strokeStyle = dark; ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(seg.x * CELL + CELL / 2, seg.y * CELL + CELL / 2, r, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.45)";
-      ctx.beginPath();
-      ctx.arc(seg.x * CELL + CELL / 2 - r * 0.35, seg.y * CELL + CELL / 2 - r * 0.4, r * 0.28, 0, Math.PI * 2);
-      ctx.fill();
+      var s = (32 - t * 7) * k;
+      block(seg.x * CELL + CELL / 2, seg.y * CELL + CELL / 2, s, colors[i % colors.length]);
     }
+    // cabeça grande e quadrada, como no ícone
     var head = game.snake[0];
     var cx = head.x * CELL + CELL / 2, cy = head.y * CELL + CELL / 2;
-    var hr = CELL * 0.52 * (celebrating ? 1.12 : 1);
     var dx = game.dir.x, dy = game.dir.y;
-    // linguinha
+    var hs = 40 * k * (celebrating ? 1.08 : 1);
+    // linguinha pixel, saindo da frente da boca
     if (now % 2400 < 450 && !game.over) {
-      ctx.strokeStyle = "#ff5964"; ctx.lineWidth = 3; ctx.lineCap = "round";
-      var tx = cx + dx * hr, ty = cy + dy * hr;
-      ctx.beginPath(); ctx.moveTo(tx, ty);
-      ctx.lineTo(tx + dx * 9, ty + dy * 9);
-      ctx.moveTo(tx + dx * 9, ty + dy * 9);
-      ctx.lineTo(tx + dx * 14 - dy * 5, ty + dy * 14 - dx * 5);
-      ctx.moveTo(tx + dx * 9, ty + dy * 9);
-      ctx.lineTo(tx + dx * 14 + dy * 5, ty + dy * 14 + dx * 5);
-      ctx.stroke();
+      var tx = cx + dx * hs / 2, ty = cy + dy * hs / 2;
+      rect(tx - 2 * k + dx * 4 * k, ty - 2 * k + dy * 4 * k, 4 * k, 4 * k, "#ff5964");
+      rect(tx - 2 * k + dx * 8 * k - dy * 4 * k, ty - 2 * k + dy * 8 * k - dx * 4 * k, 4 * k, 4 * k, "#ff5964");
+      rect(tx - 2 * k + dx * 8 * k + dy * 4 * k, ty - 2 * k + dy * 8 * k + dx * 4 * k, 4 * k, 4 * k, "#ff5964");
     }
-    ctx.fillStyle = colors[0]; ctx.strokeStyle = dark; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // bochechas
-    ctx.fillStyle = "rgba(255,143,171,.8)";
-    [[-dy, dx], [dy, -dx]].forEach(function (p) {
-      ctx.beginPath();
-      ctx.arc(cx + dx * hr * 0.25 + p[0] * hr * 0.62, cy + dy * hr * 0.25 + p[1] * hr * 0.62, hr * 0.2, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    // olhos grandes (piscam; felizes ao comer)
+    block(cx, cy, hs, colors[0]);
+    // coordenadas locais: u = frente da cabeça, v = lado
+    function local(u, v, w, h, c) {
+      var px = cx + dx * u * k - dy * v * k;
+      var py = cy + dy * u * k + dx * v * k;
+      if (dy !== 0) { var tmp = w; w = h; h = tmp; }   // gira o retângulo com a cabeça
+      rect(px - w * k / 2, py - h * k / 2, w * k, h * k, c);
+    }
+    // bochechinhas rosadas
+    local(11, -14, 7, 5, "#ff9ecb");
+    local(11, 14, 7, 5, "#ff9ecb");
+    // olhos enormes pretos com brilho em cruz (piscam; felizes ao comer)
     var blinking = now % 3200 < 160;
-    [[-dy, dx], [dy, -dx]].forEach(function (p) {
-      var ex = cx + dx * hr * 0.32 + p[0] * hr * 0.42;
-      var ey = cy + dy * hr * 0.32 + p[1] * hr * 0.42;
+    [-9, 9].forEach(function (v) {
       if (celebrating) {
-        ctx.strokeStyle = "#263238"; ctx.lineWidth = 3; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.arc(ex, ey + 2, hr * 0.2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        local(3, v - 4, 4, 4, OUTLINE);
+        local(6, v, 4, 4, OUTLINE);
+        local(3, v + 4, 4, 4, OUTLINE);
       } else if (blinking || game.over) {
-        ctx.strokeStyle = "#263238"; ctx.lineWidth = 3; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(ex - hr * 0.18, ey); ctx.lineTo(ex + hr * 0.18, ey); ctx.stroke();
+        local(4, v, 5, 11, OUTLINE);
       } else {
-        ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc(ex, ey, hr * 0.27, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#263238";
-        ctx.beginPath(); ctx.arc(ex + dx * 3, ey + dy * 3, hr * 0.14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc(ex + dx * 3 - 2, ey + dy * 3 - 2, hr * 0.055, 0, Math.PI * 2); ctx.fill();
+        local(1, v, 14, 13, "#ffffff");
+        local(2, v, 12, 11, "#101820");
+        local(-1, v - 3, 5, 5, "#ffffff");
+        local(5, v + 3, 3, 3, "#ffffff");
       }
     });
-    // boca
-    ctx.strokeStyle = dark; ctx.lineWidth = 3; ctx.lineCap = "round";
-    var mx = cx + dx * hr * 0.55, my = cy + dy * hr * 0.55;
+    // boquinha
     if (celebrating) {
-      ctx.fillStyle = "#7a1f2b";
-      ctx.beginPath(); ctx.arc(mx, my, hr * 0.22, 0, Math.PI * 2); ctx.fill();
+      local(13, 0, 7, 9, "#7a1f2b");
+      local(12, 0, 3, 6, "#ff8fab");
     } else {
-      ctx.beginPath();
-      ctx.arc(mx - dx * 4, my - dy * 4, hr * 0.3,
-              Math.atan2(dy, dx) - 0.7, Math.atan2(dy, dx) + 0.7);
-      ctx.stroke();
+      local(12, -5, 4, 3, OUTLINE);
+      local(14, 0, 4, 5, OUTLINE);
+      local(12, 5, 4, 3, OUTLINE);
     }
   }
 

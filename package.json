@@ -1,6 +1,6 @@
 {
   "name": "snake-adventure-android",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Snake Adventure — a grande aventura da cobrinha (Capacitor/Android)",
   "scripts": {
@@ -8,13 +8,16 @@
     "check-levels": "node tools/check-levels.js",
     "sync": "npx cap sync android",
     "android": "npx cap open android",
-    "apk:debug": "cd android && ./gradlew assembleDebug"
+    "apk:debug": "cd android && ./gradlew assembleDebug",
+    "icons": "node tools/generate-icons.js",
+    "capacitor:sync:after": "node tools/generate-icons.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.0",
     "@capacitor/core": "^7.4.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.0"
+    "@capacitor/cli": "^7.4.0",
+    "sharp": "^0.34.5"
   }
 }
