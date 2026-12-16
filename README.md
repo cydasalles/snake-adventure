@@ -1,4 +1,16 @@
-# Snake Adventure — projeto Android (APK) 🐍🍎
+# 🐍 Snake Adventure — A Grande Aventura da Cobrinha 🍎
+
+<p align="center">
+  <img src="docs/icon.svg" alt="Cobrinha pixel verde de olhos enormes ao lado de uma maçã vermelha" width="320">
+</p>
+
+<p align="center">
+  <b>👾 Pixel art retrô</b> · <b>🗺️ 10 mundos</b> · <b>⭐ 30 estrelas</b> · <b>📱 Android</b> · <b>🔌 Funciona offline</b>
+</p>
+
+🌐 **Página de apresentação do jogo:** [`docs/index.html`](docs/index.html) — para publicar com GitHub Pages, ative em **Settings → Pages → Deploy from a branch → `main` / `/docs`**. Como o repositório é privado, a página pública depende do plano da conta; sem Pages, é só abrir o arquivo no navegador.
+
+---
 
 **A Grande Aventura da Cobrinha**: o clássico jogo da cobrinha dos anos 90 transformado em aventura infantil, com **10 mundos temáticos**, mapa de progressão com cadeados, estrelas, moedas, itens especiais (maçã dourada, estrela, maçã arco-íris, escudo e relógio), loja para trocar a cor da cobrinha e sons retrô. Funciona **offline** e o progresso fica salvo no aparelho.
 
